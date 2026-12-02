@@ -1,9 +1,8 @@
-# Estimacion de tamano proxy para programa 7 (LOC)
 95
 
-# PROGRAMA 3-5: DATOS SINTETICOS; PROGRAMA 6: dato real proporcionado
-# Tamano proxy estimado | horas reales de desarrollo
+# Datos sinteticos (programas 3-5)
 100|1.0
 200|1.8
 300|2.5
+# Dato real (programa 6)
 400|3.0
