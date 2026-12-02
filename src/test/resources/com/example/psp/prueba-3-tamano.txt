@@ -1,0 +1,9 @@
+# Estimacion de tamano proxy para programa 7 (LOC)
+95
+
+# PROGRAMA 3-5: DATOS SINTETICOS; PROGRAMA 6: dato real proporcionado
+# Tamano proxy estimado | tamano realmente anadido y modificado
+100|115
+200|220
+300|285
+400|365

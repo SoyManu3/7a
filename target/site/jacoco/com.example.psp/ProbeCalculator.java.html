@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProbeCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">PSP Program 7</a> &gt; <a href="index.source.html" class="el_package">com.example.psp</a> &gt; <span class="el_source">ProbeCalculator.java</span></div><h1>ProbeCalculator.java</h1><pre class="source lang-java linenums">package com.example.psp;
+
+import org.apache.commons.math3.distribution.TDistribution;
+
+<span class="fc" id="L5">public class ProbeCalculator {</span>
+    public Analysis analyze(double[] x, double[] y, double estimate) {
+<span class="fc bfc" id="L7" title="All 4 branches covered.">        if (x == null || y == null) {</span>
+<span class="fc" id="L8">            throw new IllegalArgumentException(&quot;Los conjuntos x e y son obligatorios.&quot;);</span>
+        }
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        if (x.length != y.length) {</span>
+<span class="fc" id="L11">            throw new IllegalArgumentException(&quot;x e y deben tener la misma cantidad de datos.&quot;);</span>
+        }
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        if (x.length &lt; 3) {</span>
+<span class="fc" id="L14">            throw new IllegalArgumentException(&quot;Se requieren al menos 3 pares de datos.&quot;);</span>
+        }
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        if (!Double.isFinite(estimate)) {</span>
+<span class="fc" id="L17">            throw new IllegalArgumentException(&quot;La estimación debe ser un número finito.&quot;);</span>
+        }
+
+<span class="fc" id="L20">        int n = x.length;</span>
+<span class="fc" id="L21">        double meanX = 0.0;</span>
+<span class="fc" id="L22">        double meanY = 0.0;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">            if (!Double.isFinite(x[i]) || !Double.isFinite(y[i])) {</span>
+<span class="fc" id="L25">                throw new IllegalArgumentException(&quot;Todos los datos deben ser números finitos.&quot;);</span>
+            }
+<span class="fc" id="L27">            meanX += x[i];</span>
+<span class="fc" id="L28">            meanY += y[i];</span>
+        }
+<span class="fc" id="L30">        meanX /= n;</span>
+<span class="fc" id="L31">        meanY /= n;</span>
+
+<span class="fc" id="L33">        double sumSquaresX = 0.0;</span>
+<span class="fc" id="L34">        double sumSquaresY = 0.0;</span>
+<span class="fc" id="L35">        double sumProducts = 0.0;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L37">            double deviationX = x[i] - meanX;</span>
+<span class="fc" id="L38">            double deviationY = y[i] - meanY;</span>
+<span class="fc" id="L39">            sumSquaresX += deviationX * deviationX;</span>
+<span class="fc" id="L40">            sumSquaresY += deviationY * deviationY;</span>
+<span class="fc" id="L41">            sumProducts += deviationX * deviationY;</span>
+        }
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (sumSquaresX == 0.0 || sumSquaresY == 0.0) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;La correlación requiere variación en x e y.&quot;);</span>
+        }
+
+<span class="fc" id="L47">        double correlation = sumProducts / Math.sqrt(sumSquaresX * sumSquaresY);</span>
+<span class="fc" id="L48">        correlation = Math.max(-1.0, Math.min(1.0, correlation));</span>
+<span class="fc" id="L49">        double coefficientOfDetermination = correlation * correlation;</span>
+<span class="fc" id="L50">        double slope = sumProducts / sumSquaresX;</span>
+<span class="fc" id="L51">        double intercept = meanY - slope * meanX;</span>
+<span class="fc" id="L52">        double prediction = intercept + slope * estimate;</span>
+
+        double tailArea;
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (Math.abs(correlation) == 1.0) {</span>
+<span class="fc" id="L56">            tailArea = 0.0;</span>
+        } else {
+<span class="fc" id="L58">            double tStatistic = Math.abs(correlation)</span>
+<span class="fc" id="L59">                    * Math.sqrt((n - 2.0) / (1.0 - coefficientOfDetermination));</span>
+<span class="fc" id="L60">            TDistribution distribution = new TDistribution(n - 2.0);</span>
+<span class="fc" id="L61">            tailArea = 2.0 * (1.0 - distribution.cumulativeProbability(tStatistic));</span>
+        }
+
+<span class="fc" id="L64">        double residualSumSquares = 0.0;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L66">            double residual = y[i] - (intercept + slope * x[i]);</span>
+<span class="fc" id="L67">            residualSumSquares += residual * residual;</span>
+        }
+<span class="fc" id="L69">        double predictionStandardError = Math.sqrt(</span>
+                residualSumSquares / (n - 2.0)
+                        * (1.0 + 1.0 / n + (estimate - meanX) * (estimate - meanX) / sumSquaresX));
+<span class="fc" id="L72">        double intervalMultiplier = new TDistribution(n - 2.0).inverseCumulativeProbability(0.85);</span>
+<span class="fc" id="L73">        double predictionRange = intervalMultiplier * predictionStandardError;</span>
+
+<span class="fc" id="L75">        return new Analysis(</span>
+                correlation,
+                coefficientOfDetermination,
+                tailArea,
+                intercept,
+                slope,
+                prediction,
+                predictionRange,
+                prediction + predictionRange,
+                prediction - predictionRange);
+    }
+
+<span class="fc" id="L87">    public record Analysis(</span>
+            double correlation,
+            double coefficientOfDetermination,
+            double significanceTailArea,
+            double intercept,
+            double slope,
+            double prediction,
+            double predictionRange,
+            double upperPredictionInterval,
+            double lowerPredictionInterval) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
